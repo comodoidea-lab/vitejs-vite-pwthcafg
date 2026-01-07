@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>セドリ計算 Mini</title>
+    <!-- PWA用マニフェストの指定を有効化しました -->
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+        .app-container { max-width: 400px; margin: 0 auto; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 flex items-center justify-center">
+
+    <div class="app-container w-full bg-white shadow-xl rounded-3xl p-6 border border-gray-200">
+        <header class="text-center mb-6">
+            <!-- しげちー（熊のぬいぐるみ）のSVGアイコン -->
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <svg width="48" height="48" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 耳 -->
+                    <circle cx="25" cy="30" r="15" fill="#8B4513" />
+                    <circle cx="75" cy="30" r="15" fill="#8B4513" />
+                    <!-- 顔の輪郭 -->
+                    <circle cx="50" cy="55" r="40" fill="#A0522D" />
+                    <!-- 口元 -->
+                    <circle cx="50" cy="65" r="15" fill="#DEB887" />
+                    <!-- 鼻 -->
+                    <circle cx="50" cy="60" r="5" fill="#000" />
+                    <!-- 目 -->
+                    <circle cx="35" cy="50" r="4" fill="#000" />
+                    <circle cx="65" cy="50" r="4" fill="#000" />
+                    <!-- ほっぺ -->
+                    <circle cx="25" cy="60" r="5" fill="#F4A460" opacity="0.6" />
+                    <circle cx="75" cy="60" r="5" fill="#F4A460" opacity="0.6" />
+                </svg>
+            </div>
+            <h1 class="text-xl font-black text-gray-800 tracking-tighter uppercase">Sedori Mini with Shigechi</h1>
+            <p class="text-[9px] text-gray-400 font-bold uppercase tracking-widest">Simple Profit Calc</p>
+        </header>
+
+        <div class="space-y-4">
+            <!-- 入力エリア -->
+            <div>
+                <label class="block text-[10px] font-bold text-gray-400 mb-1 ml-1 uppercase">販売価格 (¥)</label>
+                <input type="number" id="sellPrice" placeholder="1000" 
+                    class="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-bold focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-gray-400 mb-1 ml-1 uppercase">仕入価格 (¥)</label>
+                <input type="number" id="buyPrice" placeholder="500" 
+                    class="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-bold focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+            </div>
+
+            <!-- 結果表示エリア -->
+            <div id="resultCard" class="bg-blue-600 p-5 rounded-2xl text-white mt-6 transition-all">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-xs font-bold opacity-80 uppercase">Expected Profit</span>
+                    <span id="marginLabel" class="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-full">0%</span>
+                </div>
+                <div class="text-3xl font-black" id="profitDisplay">¥0</div>
+            </div>
+
+            <!-- 補足情報 -->
+            <div class="grid grid-cols-2 gap-2 mt-4 text-[10px] text-gray-400 font-bold uppercase text-center">
+                <div class="bg-gray-50 p-2 rounded-xl border border-gray-100">Fee: 10%</div>
+                <div class="bg-gray-50 p-2 rounded-xl border border-gray-100">Post: ¥210</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sellInput = document.getElementById('sellPrice');
+        const buyInput = document.getElementById('buyPrice');
+        const profitDisplay = document.getElementById('profitDisplay');
+        const marginLabel = document.getElementById('marginLabel');
+        const resultCard = document.getElementById('resultCard');
+
+        function calculate() {
+            const sell = parseFloat(sellInput.value) || 0;
+            const buy = parseFloat(buyInput.value) || 0;
+            
+            if (sell === 0) {
+                profitDisplay.innerText = '¥0';
+                marginLabel.innerText = '0%';
+                resultCard.className = 'bg-blue-600 p-5 rounded-2xl text-white mt-6';
+                return;
+            }
+
+            const fee = Math.floor(sell * 0.1);
+            const shipping = 210; // ネコポス固定
+            const profit = sell - buy - fee - shipping;
+            const margin = ((profit / sell) * 100).toFixed(1);
+
+            // 表示更新
+            profitDisplay.innerText = `¥${profit.toLocaleString()}`;
+            marginLabel.innerText = `${margin}%`;
+
+            // 赤字なら色を変える
+            if (profit < 0) {
+                resultCard.className = 'bg-red-500 p-5 rounded-2xl text-white mt-6 animate-pulse';
+            } else {
+                resultCard.className = 'bg-blue-600 p-5 rounded-2xl text-white mt-6';
+            }
+        }
+
+        sellInput.addEventListener('input', calculate);
+        buyInput.addEventListener('input', calculate);
+    </script>
+</body>
+</html>
